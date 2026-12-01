@@ -8,6 +8,7 @@ import CitiesList from '../../components/cities-list/cities-list';
 import Map from '../../components/map/map';
 import Sort from '../../components/sort/sort';
 import { SortType } from '../../components/sort/const';
+import Spinner from '../../components/spinner/spinner';
 
 function MainPage(): JSX.Element {
   const dispatch = useAppDispatch();
@@ -15,6 +16,7 @@ function MainPage(): JSX.Element {
   const offers = useAppSelector((state) => state.offers);
   const [activeOfferId, setActiveOfferId] = useState<string | null>(null);
   const [currentSort, setCurrentSort] = useState<SortType>(SortType.Popular);
+  const isLoading = useAppSelector((state) => state.isLoading);
 
   const cityOffers = useMemo(() => {
     const filtered = offers.filter((offer) => offer.city.name === city.name);
@@ -38,6 +40,10 @@ function MainPage(): JSX.Element {
   const handleCardHover = (id: string | null) => {
     setActiveOfferId(id);
   };
+
+  if (isLoading) {
+    return <Spinner />;
+  }
 
   return (
     <div className="page page--gray page--main">
