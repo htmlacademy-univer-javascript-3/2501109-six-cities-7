@@ -27,10 +27,10 @@ function App(): JSX.Element {
         <Route
           path={AppRoute.Favorites}
           element={
-            <PrivateRoute authorizationStatus={authorizationStatus}>
+            <PrivateRoute>
               <FavoritesPage />
             </PrivateRoute>
-          }
+          } 
         />
         <Route path={AppRoute.Offer} element={<OfferPage />} />
         <Route path={AppRoute.NotFound} element={<NotFoundPage />} />
