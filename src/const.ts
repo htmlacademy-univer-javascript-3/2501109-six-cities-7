@@ -1,5 +1,11 @@
 import type { City } from './mocks/offers';
 
+export enum AuthorizationStatus {
+  Auth = 'AUTH',
+  NoAuth = 'NO_AUTH',
+  Unknown = 'UNKNOWN',
+}
+
 export const AppRoute = {
   Main: '/',
   Login: '/login',
@@ -10,7 +16,11 @@ export const AppRoute = {
 
 export const ApiRoute = {
   Offers: '/offers',
+  Login: '/login',
+  Logout: '/logout',
 } as const;
+
+export const AUTH_TOKEN_KEY_NAME = 'six-cities-token';
 
 export const CITIES: City[] = [
   { name: 'Paris', location: { latitude: 48.85661, longitude: 2.351499, zoom: 13 } },
