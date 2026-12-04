@@ -1,65 +1,44 @@
-import { useParams } from 'react-router-dom';
-import { useSelector } from 'react-redux';
-import type { RootState } from '../../store';
+import { useEffect } from 'react';
+import { useParams, Navigate } from 'react-router-dom';
+import { useAppDispatch, useAppSelector } from '../../hooks';
+import {fetchOfferAction, fetchNearbyOffersAction, fetchCommentsAction} from '../../store/api-actions';
+import { AppRoute, AuthorizationStatus } from '../../const';
+import Spinner from '../../components/spinner/spinner';
 import CommentForm from '../../components/comment-form/comment-form';
 import ReviewsList from '../../components/reviews-list/reviews-list';
 import NearPlacesList from '../../components/near-places-list/near-places-list';
 import Map from '../../components/map/map';
-import { reviews } from '../../mocks/reviews';
 
 function OfferPage(): JSX.Element {
   const { id } = useParams<{ id: string }>();
-  const offers = useSelector((state: RootState) => state.offers);
-  const offer = offers.find((item) => item.id === id);
+  const dispatch = useAppDispatch();
+  const offer = useAppSelector((state) => state.offer);
+  const nearbyOffers = useAppSelector((state) => state.nearbyOffers);
+  const comments = useAppSelector((state) => state.comments);
+  const authorizationStatus = useAppSelector((state) => state.authorizationStatus);
 
-  if (!offer) {
-    return (
-      <div className="page">
-        <h1>Offer not found</h1>
-      </div>
-    );
+  useEffect(() => {
+    if (id) {
+      dispatch(fetchOfferAction(id));
+      dispatch(fetchNearbyOffersAction(id));
+      dispatch(fetchCommentsAction(id));
+    }
+  }, [id, dispatch]);
+
+  if (!id) {
+    return <Navigate to={AppRoute.NotFound} />;
   }
 
-  const nearOffers = offers
-    .filter((item) => item.id !== offer.id && item.city.name === offer.city.name)
-    .slice(0, 3);
+  if (!offer) {
+    return <Spinner />;
+  }
 
-  const ratingWidth = `${Math.round(offer.rating) * 20}%`;
+  const nearbyWithActive = nearbyOffers.slice(0, 3);
 
   return (
     <div className="page">
       <header className="header">
-        <div className="container">
-          <div className="header__wrapper">
-            <div className="header__left">
-              <a className="header__logo-link" href="/">
-                <img
-                  className="header__logo"
-                  src="img/logo.svg"
-                  alt="6 cities logo"
-                  width="81"
-                  height="41"
-                />
-              </a>
-            </div>
-            <nav className="header__nav">
-              <ul className="header__nav-list">
-                <li className="header__nav-item user">
-                  <a className="header__nav-link header__nav-link--profile" href="#">
-                    <div className="header__avatar-wrapper user__avatar-wrapper"></div>
-                    <span className="header__user-name user__name">Oliver.conner@gmail.com</span>
-                    <span className="header__favorite-count">3</span>
-                  </a>
-                </li>
-                <li className="header__nav-item">
-                  <a className="header__nav-link" href="#">
-                    <span className="header__signout">Sign out</span>
-                  </a>
-                </li>
-              </ul>
-            </nav>
-          </div>
-        </div>
+        {/* твой Header компонент */}
       </header>
 
       <main className="page__main page__main--offer">
@@ -68,7 +47,7 @@ function OfferPage(): JSX.Element {
             <div className="offer__gallery">
               {offer.images.map((image) => (
                 <div className="offer__image-wrapper" key={image}>
-                  <img className="offer__image" src={image} alt="Photo studio" />
+                  <img className="offer__image" src={image} alt="Фото студии" />
                 </div>
               ))}
             </div>
@@ -91,17 +70,13 @@ function OfferPage(): JSX.Element {
               </div>
               <div className="offer__rating rating">
                 <div className="offer__stars rating__stars">
-                  <span style={{ width: ratingWidth }}></span>
+                  <span style={{ width: `${Math.round(offer.rating) * 20}%` }}></span>
                   <span className="visually-hidden">Rating</span>
                 </div>
-                <span className="offer__rating-value rating__value">
-                  {offer.rating}
-                </span>
+                <span className="offer__rating-value rating__value">{offer.rating}</span>
               </div>
               <ul className="offer__features">
-                <li className="offer__feature offer__feature--entire">
-                  {offer.type}
-                </li>
+                <li className="offer__feature offer__feature--entire">{offer.type}</li>
                 <li className="offer__feature offer__feature--bedrooms">
                   {offer.bedrooms} Bedrooms
                 </li>
@@ -117,51 +92,44 @@ function OfferPage(): JSX.Element {
                 <h2 className="offer__inside-title">What&apos;s inside</h2>
                 <ul className="offer__inside-list">
                   {offer.goods.map((good) => (
-                    <li className="offer__inside-item" key={good}>
-                      {good}
-                    </li>
+                    <li className="offer__inside-item" key={good}>{good}</li>
                   ))}
                 </ul>
               </div>
               <div className="offer__host">
                 <h2 className="offer__host-title">Meet the host</h2>
                 <div className="offer__host-user user">
-                  <div
-                    className={`offer__avatar-wrapper user__avatar-wrapper${
-                      offer.host.isPro ? ' offer__avatar-wrapper--pro' : ''
-                    }`}
-                  >
-                    <img
-                      className="offer__avatar user__avatar"
-                      src={offer.host.avatarUrl}
-                      width="74"
-                      height="74"
-                      alt="Host avatar"
-                    />
+                  <div className="offer__avatar-wrapper offer__avatar-wrapper--pro user__avatar-wrapper">
+                    <img className="offer__avatar user__avatar" src={offer.host.avatarUrl} width="74" height="74" alt="Host avatar" />
                   </div>
                   <span className="offer__user-name">{offer.host.name}</span>
-                  {offer.host.isPro && (
-                    <span className="offer__user-status">Pro</span>
-                  )}
+                  {offer.host.isPro && <span className="offer__user-status">Pro</span>}
                 </div>
                 <div className="offer__description">
                   <p className="offer__text">{offer.description}</p>
                 </div>
               </div>
-              <ReviewsList reviews={reviews} />
-              <CommentForm />
+              <section className="offer__reviews reviews">
+                <h2 className="reviews__title">Reviews &middot; <span className="reviews__amount">{comments.length}</span></h2>
+                <ReviewsList reviews={comments} />
+                {authorizationStatus === AuthorizationStatus.Auth && (
+                  <CommentForm offerId={id} />
+                )}
+              </section>
             </div>
           </div>
           <section className="offer__map map">
-            <Map offers={nearOffers} city={offer.city} />
+            <Map
+              offers={[offer, ...nearbyWithActive]}
+              city={offer.city}
+              activeOfferId={offer.id}
+            />
           </section>
         </section>
         <div className="container">
           <section className="near-places places">
-            <h2 className="near-places__title">
-              Other places in the neighbourhood
-            </h2>
-            <NearPlacesList offers={nearOffers} />
+            <h2 className="near-places__title">Other places in the neighbourhood</h2>
+            <NearPlacesList offers={nearbyWithActive} />
           </section>
         </div>
       </main>

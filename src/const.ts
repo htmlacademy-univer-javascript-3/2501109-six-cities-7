@@ -18,6 +18,7 @@ export const ApiRoute = {
   Offers: '/offers',
   Login: '/login',
   Logout: '/logout',
+  Comments: '/comments',
 } as const;
 
 export const AUTH_TOKEN_KEY_NAME = 'six-cities-token';
