@@ -4,6 +4,7 @@ import { ApiRoute, AuthorizationStatus } from '../const';
 import { requireAuthorization } from './action';
 import { saveToken, dropToken } from '../services/token';
 import type { Offer } from '../mocks/offers';
+import { AppRoute } from '../const';
 
 export type AuthData = {
   email: string;
@@ -19,6 +20,56 @@ export type UserData = {
   isPro: boolean;
 };
 
+export type Comment = {
+  id: string;
+  date: string;
+  user: {
+    name: string;
+    avatarUrl: string;
+    isPro: boolean;
+  };
+  comment: string;
+  rating: number;
+};
+
+export type CommentForm = {
+  rating: number;
+  comment: string;
+};
+
+export type OfferFull = {
+  id: string;
+  title: string;
+  type: string;
+  price: number;
+  city: {
+    name: string;
+    location: {
+      latitude: number;
+      longitude: number;
+      zoom: number;
+    };
+  };
+  location: {
+    latitude: number;
+    longitude: number;
+    zoom: number;
+  };
+  isFavorite: boolean;
+  isPremium: boolean;
+  rating: number;
+  previewImage: string;
+  description: string;
+  bedrooms: number;
+  goods: string[];
+  host: {
+    name: string;
+    avatarUrl: string;
+    isPro: boolean;
+  };
+  images: string[];
+  maxAdults: number;
+};
 
 export const fetchOffers = createAsyncThunk<Offer[], undefined, { extra: AxiosInstance }>(
   'offers/fetch',
@@ -56,5 +107,47 @@ export const logoutAction = createAsyncThunk<void, undefined, { extra: AxiosInst
     await api.delete(ApiRoute.Logout);
     dropToken();
     dispatch(requireAuthorization(AuthorizationStatus.NoAuth));
+  },
+);
+
+export const fetchOfferAction = createAsyncThunk<OfferFull, string, { extra: AxiosInstance }>(
+  'offer/fetch',
+  async (offerId, { extra: api }) => {
+    try {
+      const { data } = await api.get<OfferFull>(`${ApiRoute.Offers}/${offerId}`);
+      return data;
+    } catch (error) {
+      if (error instanceof Error && 'response' in error) {
+        const axiosError = error as { response?: { status?: number } };
+        if (axiosError.response?.status === 404) {
+          window.location.href = AppRoute.NotFound;
+        }
+      }
+      throw error;
+    }
+  },
+);
+
+export const fetchNearbyOffersAction = createAsyncThunk<Offer[], string, { extra: AxiosInstance }>(
+  'offer/fetchNearby',
+  async (offerId, { extra: api }) => {
+    const { data } = await api.get<Offer[]>(`${ApiRoute.Offers}/${offerId}/nearby`);
+    return data;
+  },
+);
+
+export const fetchCommentsAction = createAsyncThunk<Comment[], string, { extra: AxiosInstance }>(
+  'offer/fetchComments',
+  async (offerId, { extra: api }) => {
+    const { data } = await api.get<Comment[]>(`${ApiRoute.Comments}/${offerId}`);
+    return data;
+  },
+);
+
+export const sendCommentAction = createAsyncThunk<Comment, CommentForm & { offerId: string }, { extra: AxiosInstance }>(
+  'offer/sendComment',
+  async ({ rating, comment, offerId }, { extra: api }) => {
+    const { data } = await api.post<Comment>(`${ApiRoute.Comments}/${offerId}`, { rating, comment });
+    return data;
   },
 );
