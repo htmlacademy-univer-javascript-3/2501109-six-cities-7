@@ -151,3 +151,29 @@ export const sendCommentAction = createAsyncThunk<Comment, CommentForm & { offer
     return data;
   },
 );
+
+export const toggleFavoriteAction = createAsyncThunk<
+  OfferFull,
+  { offerId: string; status: number },
+  { extra: AxiosInstance }
+>(
+  'favorite/toggle',
+  async ({ offerId, status }, { extra: api }) => {
+    const { data } = await api.post<OfferFull>(
+      `${ApiRoute.Favorite}/${offerId}/${status}`
+    );
+    return data;
+  },
+);
+
+export const fetchFavoriteOffersAction = createAsyncThunk<
+  Offer[],
+  undefined,
+  { extra: AxiosInstance }
+>(
+  'favorite/fetch',
+  async (_arg, { extra: api }) => {
+    const { data } = await api.get<Offer[]>(ApiRoute.Favorite);
+    return data;
+  },
+);

@@ -1,8 +1,8 @@
 import { useState, useMemo, useCallback } from 'react';
 import { useAppDispatch, useAppSelector } from '../../hooks';
 import { changeCity } from '../../store/action';
-import { CITIES } from '../../const';
-import {selectCity, selectCityOffers, selectIsLoading } from '../../store/selectors';
+import { CITIES } from '../../mocks/offers';
+import { selectCity, selectCityOffers, selectIsLoading } from '../../store/selectors';
 import type { City } from '../../mocks/offers';
 import OffersList from '../../components/offers-list/offers-list';
 import CitiesList from '../../components/cities-list/cities-list';
@@ -10,6 +10,7 @@ import Map from '../../components/map/map';
 import Sort from '../../components/sort/sort';
 import { SortType } from '../../components/sort/const';
 import Spinner from '../../components/spinner/spinner';
+import NoOffers from '../../components/no-offers/no-offers';
 
 function MainPage(): JSX.Element {
   const dispatch = useAppDispatch();
@@ -65,11 +66,19 @@ function MainPage(): JSX.Element {
                 {cityOffers.length} places to stay in {city.name}
               </b>
               <Sort currentSort={currentSort} onSortChange={setCurrentSort} />
-              <OffersList offers={cityOffers} onCardHover={handleCardHover} />
+              {cityOffers.length > 0 ? (
+                <OffersList offers={cityOffers} onCardHover={handleCardHover} />
+              ) : (
+                <NoOffers />
+              )}
             </section>
             <div className="cities__right-section">
               <section className="cities__map map">
-                <Map offers={cityOffers} city={city} activeOfferId={activeOfferId} />
+                <Map
+                  offers={cityOffers}
+                  city={city}
+                  activeOfferId={activeOfferId}
+                />
               </section>
             </div>
           </div>

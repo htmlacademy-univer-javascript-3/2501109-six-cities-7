@@ -1,54 +1,71 @@
-import { useMemo } from 'react';
-import { Link } from 'react-router-dom';
-import { useAppSelector } from '../../hooks';
-import { selectOffers } from '../../store/selectors';
+import { useEffect } from 'react';
+import { Link, Navigate } from 'react-router-dom';
+import { useAppDispatch, useAppSelector } from '../../hooks';
+import { selectFavoriteOffers, selectAuthorizationStatus } from '../../store/selectors';
+import { fetchFavoriteOffersAction } from '../../store/api-actions';
+import { AppRoute, AuthorizationStatus } from '../../const';
 import type { Offer } from '../../mocks/offers';
 import Card from '../../components/card/card';
 
 function FavoritesPage(): JSX.Element {
-  const offers = useAppSelector(selectOffers);
+  const dispatch = useAppDispatch();
+  const offers = useAppSelector(selectFavoriteOffers);
+  const authorizationStatus = useAppSelector(selectAuthorizationStatus);
 
-  const favoriteOffers = useMemo(
-    () => offers.filter((offer) => offer.isFavorite),
-    [offers]
-  );
+  useEffect(() => {
+    dispatch(fetchFavoriteOffersAction());
+  }, [dispatch]);
 
-  const offersByCity = useMemo(
-    () => favoriteOffers.reduce<Record<string, Offer[]>>((acc, offer) => {
-      const cityName = offer.city.name;
-      if (!acc[cityName]) {
-        acc[cityName] = [];
-      }
-      acc[cityName].push(offer);
-      return acc;
-    }, {}),
-    [favoriteOffers]
-  );
+  if (authorizationStatus !== AuthorizationStatus.Auth) {
+    return <Navigate to={AppRoute.Login} />;
+  }
+
+  const offersByCity = offers.reduce<Record<string, Offer[]>>((acc, offer) => {
+    const cityName = offer.city.name;
+    if (!acc[cityName]) {
+      acc[cityName] = [];
+    }
+    acc[cityName].push(offer);
+    return acc;
+  }, {});
 
   return (
     <div className="page">
       <main className="page__main page__main--favorites">
         <div className="page__favorites-container container">
           <section className="favorites">
-            <h1 className="favorites__title">Saved listing</h1>
-            <ul className="favorites__list">
-              {Object.entries(offersByCity).map(([city, cityOffers]) => (
-                <li className="favorites__locations-items" key={city}>
-                  <div className="favorites__locations locations locations--current">
-                    <div className="locations__item">
-                      <a className="locations__item-link" href="#">
-                        <span>{city}</span>
-                      </a>
-                    </div>
-                  </div>
-                  <div className="favorites__places">
-                    {cityOffers.map((offer) => (
-                      <Card key={offer.id} offer={offer} variant="favorites" />
-                    ))}
-                  </div>
-                </li>
-              ))}
-            </ul>
+            {offers.length > 0 ? (
+              <>
+                <h1 className="favorites__title">Saved listing</h1>
+                <ul className="favorites__list">
+                  {Object.entries(offersByCity).map(([city, cityOffers]) => (
+                    <li className="favorites__locations-items" key={city}>
+                      <div className="favorites__locations locations locations--current">
+                        <div className="locations__item">
+                          <Link
+                            className="locations__item-link"
+                            to={AppRoute.Main}
+                          >
+                            <span>{city}</span>
+                          </Link>
+                        </div>
+                      </div>
+                      <div className="favorites__places">
+                        {cityOffers.map((offer) => (
+                          <Card
+                            key={offer.id}
+                            offer={offer}
+                            variant="favorites"
+                          />
+                        ))}
+                      </div>
+                    </li>
+                  ))}
+                </ul>
+              </>
+            ) : (
+              <h1 className="favorites__title">Nothing yet saved</h1>
+            )}
           </section>
         </div>
       </main>
