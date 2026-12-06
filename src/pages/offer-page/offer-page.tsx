@@ -1,7 +1,17 @@
 import { useEffect } from 'react';
 import { useParams, Navigate } from 'react-router-dom';
 import { useAppDispatch, useAppSelector } from '../../hooks';
-import {fetchOfferAction, fetchNearbyOffersAction, fetchCommentsAction} from '../../store/api-actions';
+import {
+  fetchOfferAction,
+  fetchNearbyOffersAction,
+  fetchCommentsAction,
+} from '../../store/api-actions';
+import {
+  selectOffer,
+  selectNearbyOffers,
+  selectComments,
+  selectAuthorizationStatus,
+} from '../../store/selectors';
 import { AppRoute, AuthorizationStatus } from '../../const';
 import Spinner from '../../components/spinner/spinner';
 import CommentForm from '../../components/comment-form/comment-form';
@@ -12,10 +22,10 @@ import Map from '../../components/map/map';
 function OfferPage(): JSX.Element {
   const { id } = useParams<{ id: string }>();
   const dispatch = useAppDispatch();
-  const offer = useAppSelector((state) => state.offer);
-  const nearbyOffers = useAppSelector((state) => state.nearbyOffers);
-  const comments = useAppSelector((state) => state.comments);
-  const authorizationStatus = useAppSelector((state) => state.authorizationStatus);
+  const offer = useAppSelector(selectOffer);
+  const nearbyOffers = useAppSelector(selectNearbyOffers);
+  const comments = useAppSelector(selectComments);
+  const authorizationStatus = useAppSelector(selectAuthorizationStatus);
 
   useEffect(() => {
     if (id) {
@@ -37,10 +47,6 @@ function OfferPage(): JSX.Element {
 
   return (
     <div className="page">
-      <header className="header">
-        {/* твой Header компонент */}
-      </header>
-
       <main className="page__main page__main--offer">
         <section className="offer">
           <div className="offer__gallery-container container">
@@ -100,17 +106,28 @@ function OfferPage(): JSX.Element {
                 <h2 className="offer__host-title">Meet the host</h2>
                 <div className="offer__host-user user">
                   <div className="offer__avatar-wrapper offer__avatar-wrapper--pro user__avatar-wrapper">
-                    <img className="offer__avatar user__avatar" src={offer.host.avatarUrl} width="74" height="74" alt="Host avatar" />
+                    <img
+                      className="offer__avatar user__avatar"
+                      src={offer.host.avatarUrl}
+                      width="74"
+                      height="74"
+                      alt="Host avatar"
+                    />
                   </div>
                   <span className="offer__user-name">{offer.host.name}</span>
-                  {offer.host.isPro && <span className="offer__user-status">Pro</span>}
+                  {offer.host.isPro && (
+                    <span className="offer__user-status">Pro</span>
+                  )}
                 </div>
                 <div className="offer__description">
                   <p className="offer__text">{offer.description}</p>
                 </div>
               </div>
               <section className="offer__reviews reviews">
-                <h2 className="reviews__title">Reviews &middot; <span className="reviews__amount">{comments.length}</span></h2>
+                <h2 className="reviews__title">
+                  Reviews &middot;{' '}
+                  <span className="reviews__amount">{comments.length}</span>
+                </h2>
                 <ReviewsList reviews={comments} />
                 {authorizationStatus === AuthorizationStatus.Auth && (
                   <CommentForm offerId={id} />
@@ -128,7 +145,9 @@ function OfferPage(): JSX.Element {
         </section>
         <div className="container">
           <section className="near-places places">
-            <h2 className="near-places__title">Other places in the neighbourhood</h2>
+            <h2 className="near-places__title">
+              Other places in the neighbourhood
+            </h2>
             <NearPlacesList offers={nearbyWithActive} />
           </section>
         </div>

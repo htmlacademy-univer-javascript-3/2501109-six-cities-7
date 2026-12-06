@@ -1,3 +1,4 @@
+import { memo } from 'react';
 import Card from '../card/card';
 import type { Offer } from '../../mocks/offers';
 
@@ -8,12 +9,14 @@ type OffersListProps = {
   listClassName?: string;
 };
 
-function OffersList({
-  offers,
-  onCardHover,
-  variant = 'cities',
-  listClassName = 'cities__places-list places__list tabs__content',
-}: OffersListProps): JSX.Element {
+const OffersList = memo((props: OffersListProps): JSX.Element => {
+  const {
+    offers,
+    onCardHover,
+    variant = 'cities',
+    listClassName = 'cities__places-list places__list tabs__content',
+  } = props;
+
   return (
     <div className={listClassName}>
       {offers.map((offer) => (
@@ -27,6 +30,8 @@ function OffersList({
       ))}
     </div>
   );
-}
+});
+
+OffersList.displayName = 'OffersList';
 
 export default OffersList;
