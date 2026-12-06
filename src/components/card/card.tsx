@@ -1,7 +1,9 @@
 import { Link } from 'react-router-dom';
+import { memo } from 'react';
+import { useAppDispatch } from '../../hooks';
+import { toggleFavoriteAction } from '../../store/api-actions';
 import type { Offer } from '../../mocks/offers';
 import { AppRoute } from '../../const';
-import { memo } from 'react';
 
 type CardProps = {
   offer: Offer;
@@ -17,6 +19,8 @@ const Card = memo((props: CardProps): JSX.Element => {
     onMouseEnter,
     onMouseLeave,
   } = props;
+
+  const dispatch = useAppDispatch();
 
   const isPremium = offer.isPremium;
   const isFavorite = offer.isFavorite;
@@ -44,6 +48,15 @@ const Card = memo((props: CardProps): JSX.Element => {
     'near-places': 'near-places__card-info',
     favorites: 'favorites__card-info',
   }[variant];
+
+  const handleFavoriteClick = () => {
+    dispatch(
+      toggleFavoriteAction({
+        offerId: offer.id,
+        status: isFavorite ? 0 : 1,
+      })
+    );
+  };
 
   return (
     <article
@@ -78,6 +91,7 @@ const Card = memo((props: CardProps): JSX.Element => {
               isFavorite ? ' place-card__bookmark-button--active' : ''
             }`}
             type="button"
+            onClick={handleFavoriteClick}
           >
             <svg className="place-card__bookmark-icon" width="18" height="19">
               <use xlinkHref="#icon-bookmark"></use>

@@ -3,6 +3,7 @@ import type { RootState } from './index';
 
 export const selectCity = (state: RootState) => state.city.city;
 export const selectOffers = (state: RootState) => state.offers.offers;
+export const selectFavoriteOffers = (state: RootState) => state.offers.favoriteOffers;
 export const selectIsLoading = (state: RootState) => state.offers.isLoading;
 export const selectOffer = (state: RootState) => state.offers.offer;
 export const selectNearbyOffers = (state: RootState) => state.offers.nearbyOffers;

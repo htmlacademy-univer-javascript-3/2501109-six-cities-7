@@ -1,16 +1,18 @@
 import { Link, useLocation } from 'react-router-dom';
 import { useAppDispatch, useAppSelector } from '../../hooks';
-import { selectAuthorizationStatus } from '../../store/selectors';
+import { selectAuthorizationStatus, selectFavoriteOffers } from '../../store/selectors';
 import { AppRoute, AuthorizationStatus } from '../../const';
 import { logoutAction } from '../../store/api-actions';
 
 function Header(): JSX.Element {
   const authorizationStatus = useAppSelector(selectAuthorizationStatus);
+  const favoriteOffers = useAppSelector(selectFavoriteOffers);
   const location = useLocation();
   const dispatch = useAppDispatch();
 
   const isLoginPage = location.pathname === AppRoute.Login;
   const isUserAuthorized = authorizationStatus === AuthorizationStatus.Auth;
+  const favoriteCount = favoriteOffers.length;
 
   const handleLogoutClick = (evt: React.MouseEvent<HTMLAnchorElement>) => {
     evt.preventDefault();
@@ -33,7 +35,7 @@ function Header(): JSX.Element {
                   <Link className="header__nav-link header__nav-link--profile" to={AppRoute.Favorites}>
                     <div className="header__avatar-wrapper user__avatar-wrapper"></div>
                     <span className="header__user-name user__name">Oliver.conner@gmail.com</span>
-                    <span className="header__favorite-count">3</span>
+                    <span className="header__favorite-count">{favoriteCount}</span>
                   </Link>
                 </li>
               )}
