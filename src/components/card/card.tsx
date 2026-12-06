@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom';
 import type { Offer } from '../../mocks/offers';
 import { AppRoute } from '../../const';
+import { memo } from 'react';
 
 type CardProps = {
   offer: Offer;
@@ -9,12 +10,14 @@ type CardProps = {
   onMouseLeave?: () => void;
 };
 
-function Card({
-  offer,
-  variant = 'cities',
-  onMouseEnter,
-  onMouseLeave,
-}: CardProps): JSX.Element {
+const Card = memo((props: CardProps): JSX.Element => {
+  const {
+    offer,
+    variant = 'cities',
+    onMouseEnter,
+    onMouseLeave,
+  } = props;
+
   const isPremium = offer.isPremium;
   const isFavorite = offer.isFavorite;
 
@@ -97,6 +100,8 @@ function Card({
       </div>
     </article>
   );
-}
+});
+
+Card.displayName = 'Card';
 
 export default Card;
