@@ -1,14 +1,25 @@
 function Spinner(): JSX.Element {
   return (
-    <div className="spinner-container" style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', height: '100vh' }}>
-      <div className="spinner" style={{
-        width: '50px',
-        height: '50px',
-        border: '5px solid #f3f3f3',
-        borderTop: '5px solid #4481c3',
-        borderRadius: '50%',
-        animation: 'spin 1s linear infinite'
+    <div
+      className="spinner-container"
+      data-testid="spinner"
+      style={{
+        display: 'flex',
+        justifyContent: 'center',
+        alignItems: 'center',
+        height: '100vh',
       }}
+    >
+      <div
+        className="spinner"
+        style={{
+          width: '50px',
+          height: '50px',
+          border: '5px solid #f3f3f3',
+          borderTop: '5px solid #4481c3',
+          borderRadius: '50%',
+          animation: 'spin 1s linear infinite',
+        }}
       />
       <style>{`
         @keyframes spin {

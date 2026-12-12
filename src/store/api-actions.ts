@@ -88,6 +88,7 @@ export const checkAuthAction = createAsyncThunk<void, undefined, { extra: AxiosI
       dispatch(requireAuthorization(AuthorizationStatus.Auth));
     } catch {
       dispatch(requireAuthorization(AuthorizationStatus.NoAuth));
+      throw new Error('Unauthorized');
     }
   },
 );
