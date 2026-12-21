@@ -1,5 +1,5 @@
 import { render, screen } from '@testing-library/react';
-import NoOffers from '../no-offers/no-offers';
+import NoOffers from '../no-offers';
 
 describe('NoOffers component', () => {
   it('should render empty state message', () => {

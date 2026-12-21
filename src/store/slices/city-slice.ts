@@ -1,5 +1,5 @@
 import { createSlice } from '@reduxjs/toolkit';
-import type { City } from '../../mocks/offers';
+import type { City } from '../../types';
 import { DEFAULT_CITY } from '../../const';
 import { changeCity } from '../action';
 

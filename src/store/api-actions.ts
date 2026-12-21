@@ -3,7 +3,7 @@ import { AxiosInstance } from 'axios';
 import { ApiRoute, AuthorizationStatus } from '../const';
 import { requireAuthorization } from './action';
 import { saveToken, dropToken } from '../services/token';
-import type { Offer } from '../mocks/offers';
+import type { Offer } from '../types';
 import { AppRoute } from '../const';
 
 export type AuthData = {

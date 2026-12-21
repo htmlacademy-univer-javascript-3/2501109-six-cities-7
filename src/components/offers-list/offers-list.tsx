@@ -1,6 +1,6 @@
 import { memo } from 'react';
 import Card from '../card/card';
-import type { Offer } from '../../mocks/offers';
+import type { Offer } from '../../types';
 
 type OffersListProps = {
   offers: Offer[];

@@ -2,9 +2,9 @@ import { render, screen } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import { Provider } from 'react-redux';
 import { configureStore } from '@reduxjs/toolkit';
-import Card from '../card/card';
-import { reducer } from '../../store/reducer';
-import type { Offer } from '../../mocks/offers';
+import Card from '../card';
+import { reducer } from '../../../store/reducer';
+import type { Offer } from '../../../types';
 
 const mockCity = {
   name: 'Paris',

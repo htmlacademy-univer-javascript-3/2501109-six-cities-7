@@ -1,6 +1,6 @@
 import { render, screen } from '@testing-library/react';
-import Review from '../review/review';
-import type { Comment } from '../../store/api-actions';
+import Review from '../review';
+import type { Comment } from '../../../store/api-actions';
 
 const mockReview: Comment = {
   id: '1',

@@ -1,5 +1,5 @@
 import { createAction } from '@reduxjs/toolkit';
-import type { City, Offer } from '../mocks/offers';
+import type { City, Offer } from '../types';
 import { AuthorizationStatus } from '../const';
 
 export const changeCity = createAction<City>('city/change');

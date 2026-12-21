@@ -1,8 +1,8 @@
 import { Link } from 'react-router-dom';
 import { memo } from 'react';
-import { useAppDispatch } from '../../hooks';
+import { useAppDispatch } from '../../hooks/hooks';
 import { toggleFavoriteAction } from '../../store/api-actions';
-import type { Offer } from '../../mocks/offers';
+import type { Offer } from '../../types';
 import { AppRoute } from '../../const';
 
 type CardProps = {

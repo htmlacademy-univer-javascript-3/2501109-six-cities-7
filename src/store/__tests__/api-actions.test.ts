@@ -4,7 +4,7 @@ import { vi, describe, it, expect } from 'vitest';
 import { fetchOffers, fetchOfferAction, fetchNearbyOffersAction, fetchCommentsAction, sendCommentAction, fetchFavoriteOffersAction, toggleFavoriteAction, loginAction, logoutAction, checkAuthAction } from '../api-actions';
 import { reducer } from '../reducer';
 import { AuthorizationStatus, ApiRoute } from '../../const';
-import type { Offer } from '../../mocks/offers';
+import type { Offer } from '../../types';
 import type { OfferFull, Comment, UserData } from '../api-actions';
 
 const mockCity = {

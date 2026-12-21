@@ -1,7 +1,7 @@
 import { useEffect, useRef } from 'react';
 import L, { Icon, Marker, layerGroup } from 'leaflet';
 import 'leaflet/dist/leaflet.css';
-import type { City, Offer } from '../../mocks/offers';
+import type { City, Offer } from '../../types';
 
 type MapProps = {
   offers: Offer[];

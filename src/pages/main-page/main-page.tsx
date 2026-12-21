@@ -1,9 +1,9 @@
 import { useState, useMemo, useCallback } from 'react';
-import { useAppDispatch, useAppSelector } from '../../hooks';
+import { useAppDispatch, useAppSelector } from '../../hooks/hooks';
 import { changeCity } from '../../store/action';
-import { CITIES } from '../../mocks/offers';
+import { CITIES } from '../../const';
 import { selectCity, selectCityOffers, selectIsLoading } from '../../store/selectors';
-import type { City } from '../../mocks/offers';
+import type { City } from '../../types';
 import OffersList from '../../components/offers-list/offers-list';
 import CitiesList from '../../components/cities-list/cities-list';
 import Map from '../../components/map/map';
