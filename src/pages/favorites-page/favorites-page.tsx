@@ -1,10 +1,10 @@
 import { useEffect } from 'react';
 import { Link, Navigate } from 'react-router-dom';
-import { useAppDispatch, useAppSelector } from '../../hooks';
+import { useAppDispatch, useAppSelector } from '../../hooks/hooks';
 import { selectFavoriteOffers, selectAuthorizationStatus } from '../../store/selectors';
 import { fetchFavoriteOffersAction } from '../../store/api-actions';
 import { AppRoute, AuthorizationStatus } from '../../const';
-import type { Offer } from '../../mocks/offers';
+import type { Offer } from '../../types';
 import Card from '../../components/card/card';
 
 function FavoritesPage(): JSX.Element {

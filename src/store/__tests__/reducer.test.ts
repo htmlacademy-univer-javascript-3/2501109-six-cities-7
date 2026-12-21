@@ -2,7 +2,7 @@ import { reducer } from '../reducer';
 import { AuthorizationStatus, DEFAULT_CITY } from '../../const';
 import { changeCity, fillOffers, requireAuthorization } from '../action';
 import { fetchOffers, fetchOfferAction, fetchNearbyOffersAction, fetchCommentsAction, sendCommentAction, toggleFavoriteAction, fetchFavoriteOffersAction } from '../api-actions';
-import type { Offer } from '../../mocks/offers';
+import type { Offer } from '../../types';
 import type { OfferFull, Comment } from '../api-actions';
 import type { RootState } from '../index';
 

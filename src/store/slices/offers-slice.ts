@@ -1,5 +1,5 @@
 import { createSlice } from '@reduxjs/toolkit';
-import type { Offer } from '../../mocks/offers';
+import type { Offer } from '../../types';
 import type { OfferFull } from '../api-actions';
 import { fillOffers } from '../action';
 import { fetchOffers, fetchOfferAction, fetchNearbyOffersAction, toggleFavoriteAction, fetchFavoriteOffersAction } from '../api-actions';

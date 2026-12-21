@@ -1,5 +1,5 @@
 import { Navigate } from 'react-router-dom';
-import { useAppSelector } from '../../hooks';
+import { useAppSelector } from '../../hooks/hooks';
 import { selectAuthorizationStatus } from '../../store/selectors';
 import { AppRoute, AuthorizationStatus } from '../../const';
 import Spinner from '../spinner/spinner';

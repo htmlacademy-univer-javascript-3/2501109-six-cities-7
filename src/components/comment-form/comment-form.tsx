@@ -1,5 +1,5 @@
 import { FormEvent, useState } from 'react';
-import { useAppDispatch } from '../../hooks';
+import { useAppDispatch } from '../../hooks/hooks';
 import { sendCommentAction } from '../../store/api-actions';
 import type { CommentForm } from '../../store/api-actions';
 
