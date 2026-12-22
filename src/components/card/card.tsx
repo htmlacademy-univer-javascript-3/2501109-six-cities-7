@@ -1,9 +1,10 @@
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { memo } from 'react';
-import { useAppDispatch } from '../../hooks/hooks';
+import { useAppDispatch, useAppSelector } from '../../hooks/hooks';
 import { toggleFavoriteAction } from '../../store/api-actions';
+import { selectAuthorizationStatus } from '../../store/selectors';
 import type { Offer } from '../../types';
-import { AppRoute } from '../../const';
+import { AppRoute, AuthorizationStatus, RATING_STAR_WIDTH_PERCENT } from '../../const';
 
 type CardProps = {
   offer: Offer;
@@ -21,6 +22,8 @@ const Card = memo((props: CardProps): JSX.Element => {
   } = props;
 
   const dispatch = useAppDispatch();
+  const navigate = useNavigate();
+  const authorizationStatus = useAppSelector(selectAuthorizationStatus);
 
   const isPremium = offer.isPremium;
   const isFavorite = offer.isFavorite;
@@ -50,6 +53,10 @@ const Card = memo((props: CardProps): JSX.Element => {
   }[variant];
 
   const handleFavoriteClick = () => {
+    if (authorizationStatus !== AuthorizationStatus.Auth) {
+      navigate(AppRoute.Login);
+      return;
+    }
     dispatch(
       toggleFavoriteAction({
         offerId: offer.id,
@@ -101,7 +108,12 @@ const Card = memo((props: CardProps): JSX.Element => {
         </div>
         <div className="place-card__rating rating">
           <div className="place-card__stars rating__stars">
-            <span style={{ width: `${Math.round(offer.rating) * 20}%` }}></span>
+            <span
+              style={{
+                width: `${Math.round(offer.rating) * RATING_STAR_WIDTH_PERCENT}%`,
+              }}
+            >
+            </span>
             <span className="visually-hidden">Rating</span>
           </div>
         </div>

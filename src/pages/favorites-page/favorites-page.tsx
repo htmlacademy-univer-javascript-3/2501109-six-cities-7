@@ -13,11 +13,19 @@ function FavoritesPage(): JSX.Element {
   const authorizationStatus = useAppSelector(selectAuthorizationStatus);
 
   useEffect(() => {
-    dispatch(fetchFavoriteOffersAction());
+    let isMounted = true;
+
+    if (isMounted) {
+      dispatch(fetchFavoriteOffersAction());
+    }
+
+    return () => {
+      isMounted = false;
+    };
   }, [dispatch]);
 
   if (authorizationStatus !== AuthorizationStatus.Auth) {
-    return <Navigate to={AppRoute.Login} />;
+    return <Navigate to={AppRoute.Login} replace />;
   }
 
   const offersByCity = offers.reduce<Record<string, Offer[]>>((acc, offer) => {

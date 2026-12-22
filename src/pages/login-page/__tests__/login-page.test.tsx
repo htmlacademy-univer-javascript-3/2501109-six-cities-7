@@ -47,7 +47,9 @@ describe('LoginPage component', () => {
   });
 
   it('should dispatch loginAction on form submit', () => {
-    const mockThunk = vi.fn().mockResolvedValue(undefined);
+    const mockThunk = vi.fn().mockReturnValue({
+      unwrap: () => Promise.resolve(),
+    });
     const spy = vi
       .spyOn(apiActions, 'loginAction')
       .mockReturnValue(

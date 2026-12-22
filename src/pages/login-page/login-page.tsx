@@ -35,9 +35,13 @@ function LoginPage(): JSX.Element {
           email: loginRef.current.value,
           password: passwordRef.current.value,
         })
-      ).then(() => {
-        navigate(AppRoute.Main);
-      });
+      )
+        .unwrap()
+        .then(() => {
+          navigate(AppRoute.Main);
+        })
+        .catch(() => {
+        });
     }
   };
 
