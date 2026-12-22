@@ -34,3 +34,10 @@ export const CITIES: City[] = [
 ];
 
 export const DEFAULT_CITY = CITIES[0];
+export const MAX_GALLERY_IMAGES = 6;
+export const MAX_NEARBY_OFFERS = 3;
+export const MAX_COMMENTS_COUNT = 10;
+export const MIN_COMMENT_LENGTH = 50;
+export const MAX_COMMENT_LENGTH = 300;
+export const MAX_RATING = 5;
+export const RATING_STAR_WIDTH_PERCENT = 100 / MAX_RATING;

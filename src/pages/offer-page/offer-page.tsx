@@ -1,9 +1,9 @@
 import { useEffect } from 'react';
-import { useParams, Navigate } from 'react-router-dom';
+import { useParams, Navigate, useNavigate } from 'react-router-dom';
 import { useAppDispatch, useAppSelector } from '../../hooks/hooks';
 import { fetchOfferAction, fetchNearbyOffersAction, fetchCommentsAction, toggleFavoriteAction } from '../../store/api-actions';
 import { selectOffer, selectNearbyOffers, selectSortedComments, selectAuthorizationStatus, selectIsLoading } from '../../store/selectors';
-import { AppRoute, AuthorizationStatus } from '../../const';
+import { AppRoute, AuthorizationStatus, MAX_GALLERY_IMAGES, MAX_NEARBY_OFFERS, RATING_STAR_WIDTH_PERCENT } from '../../const';
 import Spinner from '../../components/spinner/spinner';
 import CommentForm from '../../components/comment-form/comment-form';
 import ReviewsList from '../../components/reviews-list/reviews-list';
@@ -13,6 +13,7 @@ import Map from '../../components/map/map';
 function OfferPage(): JSX.Element {
   const { id } = useParams<{ id: string }>();
   const dispatch = useAppDispatch();
+  const navigate = useNavigate();
   const offer = useAppSelector(selectOffer);
   const nearbyOffers = useAppSelector(selectNearbyOffers);
   const comments = useAppSelector(selectSortedComments);
@@ -20,11 +21,17 @@ function OfferPage(): JSX.Element {
   const isLoading = useAppSelector(selectIsLoading);
 
   useEffect(() => {
-    if (id) {
+    let isMounted = true;
+
+    if (id && isMounted) {
       dispatch(fetchOfferAction(id));
       dispatch(fetchNearbyOffersAction(id));
       dispatch(fetchCommentsAction(id));
     }
+
+    return () => {
+      isMounted = false;
+    };
   }, [id, dispatch]);
 
   if (!id) {
@@ -39,13 +46,14 @@ function OfferPage(): JSX.Element {
     return <Navigate to={AppRoute.NotFound} replace />;
   }
 
-  const galleryImages = offer.images.slice(0, 6);
-  const nearbyWithActive = nearbyOffers.slice(0, 3);
+  const galleryImages = offer.images.slice(0, MAX_GALLERY_IMAGES);
+  const nearbyWithActive = nearbyOffers.slice(0, MAX_NEARBY_OFFERS);
   const bedroomsLabel = offer.bedrooms === 1 ? 'Bedroom' : 'Bedrooms';
   const adultsLabel = offer.maxAdults === 1 ? 'adult' : 'adults';
 
   const handleBookmarkClick = () => {
     if (authorizationStatus !== AuthorizationStatus.Auth) {
+      navigate(AppRoute.Login);
       return;
     }
     dispatch(
@@ -92,7 +100,9 @@ function OfferPage(): JSX.Element {
               <div className="offer__rating rating">
                 <div className="offer__stars rating__stars">
                   <span
-                    style={{ width: `${Math.round(offer.rating) * 20}%` }}
+                    style={{
+                      width: `${Math.round(offer.rating) * RATING_STAR_WIDTH_PERCENT}%`,
+                    }}
                   >
                   </span>
                   <span className="visually-hidden">Rating</span>
