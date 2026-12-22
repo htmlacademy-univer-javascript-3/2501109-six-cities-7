@@ -1,4 +1,4 @@
-import { render, screen, fireEvent } from '@testing-library/react';
+import { render, screen, fireEvent, waitFor } from '@testing-library/react';
 import { Provider } from 'react-redux';
 import { configureStore } from '@reduxjs/toolkit';
 import { describe, it, expect, vi, beforeEach } from 'vitest';
@@ -16,8 +16,10 @@ const mockComment: Comment = {
   rating: 5,
 };
 
+const mockPost = vi.fn();
+
 const mockApi = {
-  post: vi.fn().mockResolvedValue({ data: mockComment }),
+  post: mockPost,
 } as unknown as AxiosInstance;
 
 const renderWithProviders = () => {
@@ -52,6 +54,7 @@ const renderWithProviders = () => {
 describe('CommentForm component', () => {
   beforeEach(() => {
     vi.clearAllMocks();
+    mockPost.mockResolvedValue({ data: mockComment });
   });
 
   it('should render textarea and submit button', () => {
@@ -60,7 +63,9 @@ describe('CommentForm component', () => {
     expect(
       screen.getByPlaceholderText(/Tell how was your stay/i)
     ).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: /submit/i })).toBeInTheDocument();
+    expect(
+      screen.getByRole('button', { name: /submit/i })
+    ).toBeInTheDocument();
   });
 
   it('should disable submit button when form is empty', () => {
@@ -101,9 +106,111 @@ describe('CommentForm component', () => {
 
     expect(spy).toHaveBeenCalledWith(expect.any(Function));
 
-    expect(mockApi.post).toHaveBeenCalledWith('/comments/1', {
+    expect(mockPost).toHaveBeenCalledWith('/comments/1', {
       comment: 'A'.repeat(80),
       rating: 5,
     });
+  });
+
+  it('should disable form while submitting', async () => {
+    mockPost.mockImplementation(
+      () => new Promise((resolve) => setTimeout(resolve, 100))
+    );
+
+    renderWithProviders();
+
+    const textarea = screen.getByPlaceholderText(/Tell how was your stay/i);
+    fireEvent.change(textarea, { target: { value: 'A'.repeat(80) } });
+
+    const stars = screen.getAllByRole('radio');
+    fireEvent.click(stars[0]);
+
+    const form = document.querySelector('form');
+    if (form) {
+      fireEvent.submit(form);
+    }
+
+    const submitButton = screen.getByRole('button');
+    expect(submitButton).toBeDisabled();
+
+    await waitFor(() => {
+      expect(mockPost).toHaveBeenCalled();
+    });
+  });
+
+  it('should show error message on submit failure', async () => {
+    mockPost.mockRejectedValue(new Error('Network error'));
+
+    renderWithProviders();
+
+    const textarea = screen.getByPlaceholderText(/Tell how was your stay/i);
+    fireEvent.change(textarea, { target: { value: 'A'.repeat(80) } });
+
+    const stars = screen.getAllByRole('radio');
+    fireEvent.click(stars[0]);
+
+    const form = document.querySelector('form');
+    if (form) {
+      fireEvent.submit(form);
+    }
+
+    await waitFor(() => {
+      expect(screen.getByTestId('error')).toBeInTheDocument();
+    });
+
+    expect(screen.getByTestId('error')).toHaveTextContent(
+      /не удалось отправить/i
+    );
+  });
+
+  it('should clear form on successful submit', async () => {
+    mockPost.mockResolvedValue({ data: mockComment });
+
+    renderWithProviders();
+
+    const textarea = screen.getByPlaceholderText(/Tell how was your stay/i);
+    fireEvent.change(textarea, { target: { value: 'A'.repeat(80) } });
+
+    const stars = screen.getAllByRole('radio');
+    fireEvent.click(stars[0]);
+
+    const form = document.querySelector('form');
+    if (form) {
+      fireEvent.submit(form);
+    }
+
+    await waitFor(() => {
+      expect(textarea).toHaveValue('');
+    });
+  });
+
+  it('should not submit when comment is too short', () => {
+    renderWithProviders();
+
+    const textarea = screen.getByPlaceholderText(/Tell how was your stay/i);
+    fireEvent.change(textarea, { target: { value: 'Too short' } });
+
+    const stars = screen.getAllByRole('radio');
+    fireEvent.click(stars[0]);
+
+    const submitButton = screen.getByRole('button', { name: /submit/i });
+    expect(submitButton).toBeDisabled();
+
+    expect(mockPost).not.toHaveBeenCalled();
+  });
+
+  it('should not submit when comment is too long', () => {
+    renderWithProviders();
+
+    const textarea = screen.getByPlaceholderText(/Tell how was your stay/i);
+    fireEvent.change(textarea, { target: { value: 'A'.repeat(301) } });
+
+    const stars = screen.getAllByRole('radio');
+    fireEvent.click(stars[0]);
+
+    const submitButton = screen.getByRole('button', { name: /submit/i });
+    expect(submitButton).toBeDisabled();
+
+    expect(mockPost).not.toHaveBeenCalled();
   });
 });

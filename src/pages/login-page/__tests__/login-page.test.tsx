@@ -51,7 +51,7 @@ describe('LoginPage component', () => {
     const spy = vi
       .spyOn(apiActions, 'loginAction')
       .mockReturnValue(
-      mockThunk as unknown as ReturnType<typeof apiActions.loginAction>
+        mockThunk as unknown as ReturnType<typeof apiActions.loginAction>
       );
 
     const { container } = renderWithProviders();
@@ -71,5 +71,52 @@ describe('LoginPage component', () => {
       email: 'test@test.com',
       password: '123456',
     });
+  });
+
+  it('should render a random city on the right side', () => {
+    renderWithProviders();
+
+    const cities = ['Paris', 'Cologne', 'Brussels', 'Amsterdam', 'Hamburg', 'Dusseldorf'];
+    const cityElements = screen.getAllByText(new RegExp(cities.join('|')));
+    expect(cityElements.length).toBeGreaterThan(0);
+  });
+
+  it('should not submit form when password has no digit', () => {
+    const { container } = renderWithProviders();
+
+    const emailInput = screen.getByPlaceholderText('Email');
+    const passwordInput = screen.getByPlaceholderText('Password');
+
+    fireEvent.change(emailInput, { target: { value: 'test@test.com' } });
+    fireEvent.change(passwordInput, { target: { value: 'abcdefgh' } });
+
+    const form = container.querySelector('form');
+    expect(form?.checkValidity()).toBe(false);
+  });
+
+  it('should not submit form when password has no letter', () => {
+    const { container } = renderWithProviders();
+
+    const emailInput = screen.getByPlaceholderText('Email');
+    const passwordInput = screen.getByPlaceholderText('Password');
+
+    fireEvent.change(emailInput, { target: { value: 'test@test.com' } });
+    fireEvent.change(passwordInput, { target: { value: '12345678' } });
+
+    const form = container.querySelector('form');
+    expect(form?.checkValidity()).toBe(false);
+  });
+
+  it('should submit form when password has letter and digit', () => {
+    const { container } = renderWithProviders();
+
+    const emailInput = screen.getByPlaceholderText('Email');
+    const passwordInput = screen.getByPlaceholderText('Password');
+
+    fireEvent.change(emailInput, { target: { value: 'test@test.com' } });
+    fireEvent.change(passwordInput, { target: { value: 'password1' } });
+
+    const form = container.querySelector('form');
+    expect(form?.checkValidity()).toBe(true);
   });
 });

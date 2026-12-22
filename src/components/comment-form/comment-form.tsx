@@ -1,7 +1,6 @@
 import { FormEvent, useState } from 'react';
 import { useAppDispatch } from '../../hooks/hooks';
 import { sendCommentAction } from '../../store/api-actions';
-import type { CommentForm } from '../../store/api-actions';
 
 type CommentFormProps = {
   offerId: string;
@@ -19,9 +18,11 @@ function CommentForm({ offerId }: CommentFormProps): JSX.Element {
   const [rating, setRating] = useState(0);
   const [comment, setComment] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [error, setError] = useState<string | null>(null);
   const dispatch = useAppDispatch();
 
-  const isFormValid = rating > 0 && comment.length >= 50 && comment.length <= 300;
+  const isFormValid =
+    rating > 0 && comment.length >= 50 && comment.length <= 300;
 
   const handleSubmit = (evt: FormEvent<HTMLFormElement>) => {
     evt.preventDefault();
@@ -31,11 +32,16 @@ function CommentForm({ offerId }: CommentFormProps): JSX.Element {
     }
 
     setIsSubmitting(true);
+    setError(null);
+
     dispatch(sendCommentAction({ rating, comment, offerId }))
       .unwrap()
       .then(() => {
         setRating(0);
         setComment('');
+      })
+      .catch(() => {
+        setError('Не удалось отправить отзыв. Попробуйте ещё раз.');
       })
       .finally(() => {
         setIsSubmitting(false);
@@ -56,7 +62,7 @@ function CommentForm({ offerId }: CommentFormProps): JSX.Element {
             value={value}
             id={`${value}-stars`}
             type="radio"
-            title={label} // ← добавь это
+            title={label}
             checked={rating === value}
             onChange={() => setRating(value)}
             disabled={isSubmitting}
@@ -87,15 +93,17 @@ function CommentForm({ offerId }: CommentFormProps): JSX.Element {
       <div className="reviews__button-wrapper">
         <p className="reviews__help">
           To submit review please make sure to set{' '}
-          <span className="reviews__star">rating</span> and describe your stay with at least{' '}
+          <span className="reviews__star">rating</span> and describe your stay
+          with at least{' '}
           <b className="reviews__text-amount">50 characters</b>.
         </p>
+        {error && <p className="reviews__error" data-testid="error">{error}</p>}
         <button
           className="reviews__submit form__submit button"
           type="submit"
           disabled={!isFormValid || isSubmitting}
         >
-          Submit
+          {isSubmitting ? 'Sending...' : 'Submit'}
         </button>
       </div>
     </form>
