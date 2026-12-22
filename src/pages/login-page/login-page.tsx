@@ -1,8 +1,10 @@
-import { FormEvent, useRef } from 'react';
+import { FormEvent, useRef, useMemo, useCallback } from 'react';
 import { useAppDispatch } from '../../hooks/hooks';
 import { loginAction } from '../../store/api-actions';
+import { changeCity } from '../../store/action';
 import { useNavigate } from 'react-router-dom';
-import { AppRoute } from '../../const';
+import { AppRoute, CITIES } from '../../const';
+import type { City } from '../../types';
 
 function LoginPage(): JSX.Element {
   const loginRef = useRef<HTMLInputElement | null>(null);
@@ -10,14 +12,30 @@ function LoginPage(): JSX.Element {
   const dispatch = useAppDispatch();
   const navigate = useNavigate();
 
+  const randomCity: City = useMemo(
+    () => CITIES[Math.floor(Math.random() * CITIES.length)],
+    []
+  );
+
+  const handleCityClick = useCallback(
+    (evt: React.MouseEvent<HTMLAnchorElement>) => {
+      evt.preventDefault();
+      dispatch(changeCity(randomCity));
+      navigate(AppRoute.Main);
+    },
+    [dispatch, randomCity, navigate]
+  );
+
   const handleSubmit = (evt: FormEvent<HTMLFormElement>) => {
     evt.preventDefault();
 
     if (loginRef.current !== null && passwordRef.current !== null) {
-      dispatch(loginAction({
-        email: loginRef.current.value,
-        password: passwordRef.current.value
-      })).then(() => {
+      dispatch(
+        loginAction({
+          email: loginRef.current.value,
+          password: passwordRef.current.value,
+        })
+      ).then(() => {
         navigate(AppRoute.Main);
       });
     }
@@ -30,7 +48,13 @@ function LoginPage(): JSX.Element {
           <div className="header__wrapper">
             <div className="header__left">
               <a className="header__logo-link" href="/">
-                <img className="header__logo" src="img/logo.svg" alt="6 cities logo" width="81" height="41" />
+                <img
+                  className="header__logo"
+                  src="img/logo.svg"
+                  alt="6 cities logo"
+                  width="81"
+                  height="41"
+                />
               </a>
             </div>
           </div>
@@ -41,7 +65,12 @@ function LoginPage(): JSX.Element {
         <div className="page__main-container container">
           <section className="login">
             <h1 className="login__title">Sign in</h1>
-            <form className="login__form form" action="#" method="post" onSubmit={handleSubmit}>
+            <form
+              className="login__form form"
+              action="#"
+              method="post"
+              onSubmit={handleSubmit}
+            >
               <div className="login__input-wrapper form__input-wrapper">
                 <label className="visually-hidden">E-mail</label>
                 <input
@@ -62,15 +91,26 @@ function LoginPage(): JSX.Element {
                   name="password"
                   placeholder="Password"
                   required
+                  pattern="(?=.*\d)(?=.*[a-zA-Z]).{1,}"
+                  title="Пароль должен содержать минимум одну букву и одну цифру"
                 />
               </div>
-              <button className="login__submit form__submit button" type="submit">Sign in</button>
+              <button
+                className="login__submit form__submit button"
+                type="submit"
+              >
+                Sign in
+              </button>
             </form>
           </section>
           <section className="locations locations--login locations--current">
             <div className="locations__item">
-              <a className="locations__item-link" href="#">
-                <span>Amsterdam</span>
+              <a
+                className="locations__item-link"
+                href="#"
+                onClick={handleCityClick}
+              >
+                <span>{randomCity.name}</span>
               </a>
             </div>
           </section>

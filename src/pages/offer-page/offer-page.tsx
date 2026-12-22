@@ -1,17 +1,8 @@
 import { useEffect } from 'react';
 import { useParams, Navigate } from 'react-router-dom';
 import { useAppDispatch, useAppSelector } from '../../hooks/hooks';
-import {
-  fetchOfferAction,
-  fetchNearbyOffersAction,
-  fetchCommentsAction,
-} from '../../store/api-actions';
-import {
-  selectOffer,
-  selectNearbyOffers,
-  selectComments,
-  selectAuthorizationStatus,
-} from '../../store/selectors';
+import { fetchOfferAction, fetchNearbyOffersAction, fetchCommentsAction, toggleFavoriteAction } from '../../store/api-actions';
+import { selectOffer, selectNearbyOffers, selectSortedComments, selectAuthorizationStatus, selectIsLoading } from '../../store/selectors';
 import { AppRoute, AuthorizationStatus } from '../../const';
 import Spinner from '../../components/spinner/spinner';
 import CommentForm from '../../components/comment-form/comment-form';
@@ -24,8 +15,9 @@ function OfferPage(): JSX.Element {
   const dispatch = useAppDispatch();
   const offer = useAppSelector(selectOffer);
   const nearbyOffers = useAppSelector(selectNearbyOffers);
-  const comments = useAppSelector(selectComments);
+  const comments = useAppSelector(selectSortedComments);
   const authorizationStatus = useAppSelector(selectAuthorizationStatus);
+  const isLoading = useAppSelector(selectIsLoading);
 
   useEffect(() => {
     if (id) {
@@ -36,14 +28,33 @@ function OfferPage(): JSX.Element {
   }, [id, dispatch]);
 
   if (!id) {
-    return <Navigate to={AppRoute.NotFound} />;
+    return <Navigate to={AppRoute.NotFound} replace />;
   }
 
-  if (!offer) {
+  if (isLoading) {
     return <Spinner />;
   }
 
+  if (!offer) {
+    return <Navigate to={AppRoute.NotFound} replace />;
+  }
+
+  const galleryImages = offer.images.slice(0, 6);
   const nearbyWithActive = nearbyOffers.slice(0, 3);
+  const bedroomsLabel = offer.bedrooms === 1 ? 'Bedroom' : 'Bedrooms';
+  const adultsLabel = offer.maxAdults === 1 ? 'adult' : 'adults';
+
+  const handleBookmarkClick = () => {
+    if (authorizationStatus !== AuthorizationStatus.Auth) {
+      return;
+    }
+    dispatch(
+      toggleFavoriteAction({
+        offerId: offer.id,
+        status: offer.isFavorite ? 0 : 1,
+      })
+    );
+  };
 
   return (
     <div className="page">
@@ -51,7 +62,7 @@ function OfferPage(): JSX.Element {
         <section className="offer">
           <div className="offer__gallery-container container">
             <div className="offer__gallery">
-              {offer.images.map((image) => (
+              {galleryImages.map((image) => (
                 <div className="offer__image-wrapper" key={image}>
                   <img className="offer__image" src={image} alt="Фото студии" />
                 </div>
@@ -67,7 +78,11 @@ function OfferPage(): JSX.Element {
               )}
               <div className="offer__name-wrapper">
                 <h1 className="offer__name">{offer.title}</h1>
-                <button className="offer__bookmark-button button" type="button">
+                <button
+                  className="offer__bookmark-button button"
+                  type="button"
+                  onClick={handleBookmarkClick}
+                >
                   <svg className="offer__bookmark-icon" width="31" height="33">
                     <use xlinkHref="#icon-bookmark"></use>
                   </svg>
@@ -76,18 +91,25 @@ function OfferPage(): JSX.Element {
               </div>
               <div className="offer__rating rating">
                 <div className="offer__stars rating__stars">
-                  <span style={{ width: `${Math.round(offer.rating) * 20}%` }}></span>
+                  <span
+                    style={{ width: `${Math.round(offer.rating) * 20}%` }}
+                  >
+                  </span>
                   <span className="visually-hidden">Rating</span>
                 </div>
-                <span className="offer__rating-value rating__value">{offer.rating}</span>
+                <span className="offer__rating-value rating__value">
+                  {offer.rating}
+                </span>
               </div>
               <ul className="offer__features">
-                <li className="offer__feature offer__feature--entire">{offer.type}</li>
+                <li className="offer__feature offer__feature--entire">
+                  {offer.type}
+                </li>
                 <li className="offer__feature offer__feature--bedrooms">
-                  {offer.bedrooms} Bedrooms
+                  {offer.bedrooms} {bedroomsLabel}
                 </li>
                 <li className="offer__feature offer__feature--adults">
-                  Max {offer.maxAdults} adults
+                  Max {offer.maxAdults} {adultsLabel}
                 </li>
               </ul>
               <div className="offer__price">
@@ -98,7 +120,9 @@ function OfferPage(): JSX.Element {
                 <h2 className="offer__inside-title">What&apos;s inside</h2>
                 <ul className="offer__inside-list">
                   {offer.goods.map((good) => (
-                    <li className="offer__inside-item" key={good}>{good}</li>
+                    <li className="offer__inside-item" key={good}>
+                      {good}
+                    </li>
                   ))}
                 </ul>
               </div>
